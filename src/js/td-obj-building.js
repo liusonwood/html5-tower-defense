@@ -36,6 +36,7 @@ _TD.a.push(function (TD) {
 			 * type 可能的值有：
 			 *         "wall": 墙壁，没有攻击性
 			 *         "cannon": 炮台
+			 *         "artillery": 加农炮
 			 *         "LMG": 轻机枪
 			 *         "HMG": 重机枪
 			 *         "laser_gun": 激光枪
@@ -236,6 +237,8 @@ _TD.a.push(function (TD) {
 				damage: this.damage,
 				target: this.target,
 				speed: this.bullet_speed,
+				type: this.bullet_type,
+				splash_range: this.splash_range * TD.grid_size,
 				x: cx,
 				y: cy
 			});
@@ -435,6 +438,7 @@ _TD.a.push(function (TD) {
 			this.target = cfg.target;
 			this.cx = cfg.x;
 			this.cy = cfg.y;
+			this.splash_range = cfg.splash_range || 0;
 			this.r = cfg.r || Math.max(Math.log(this.damage), 2);
 			if (this.r < 1) this.r = 1;
 			if (this.r > 6) this.r = 6;
@@ -447,7 +451,7 @@ _TD.a.push(function (TD) {
 			this.map.bullets.push(this);
 			this.addToScene(this.map.scene, 1, 6);
 
-			if (this.type == 1) {
+			if (this.type == 1 || this.type == 3) {
 				this.caculate();
 			}
 		},
@@ -494,20 +498,31 @@ _TD.a.push(function (TD) {
 				});
 
 			if (monster) {
-				// 击中的怪物
-				monster.beHit(this.building, this.damage);
+				var splash_range = this.type == 3 ? this.splash_range : 0,
+					splash_range2 = splash_range * splash_range,
+					bullet = this;
+				if (splash_range) {
+					this.map.eachMonster(function (obj) {
+						if (obj.is_valid &&
+							Math.pow(obj.cx - cx, 2) + Math.pow(obj.cy - cy, 2) <= splash_range2) {
+							obj.beHit(bullet.building, bullet.damage);
+						}
+					});
+				} else {
+					monster.beHit(this.building, this.damage);
+				}
 				this.is_valid = false;
 
-				// 子弹小爆炸效果
+				// 子弹命中爆炸效果
 				TD.Explode(this.id + "-explode", {
 					cx: this.cx,
 					cy: this.cy,
-					r: this.r,
+					r: splash_range ? splash_range * 0.25 / _TD.retina : this.r,
 					step_level: this.step_level,
 					render_level: this.render_level,
-					color: this.color,
+					color: splash_range ? "#ff8800" : this.color,
 					scene: this.map.scene,
-					time: 0.2
+					time: splash_range ? 0.35 : 0.2
 				});
 
 				return true;
@@ -543,6 +558,8 @@ _TD.a.push(function (TD) {
 	 *			 damage:
 	 *			 target: 目标，一个 monster 对象
 	 *			 building: 所属的建筑
+	 *			 type: 子弹类型
+	 *			 splash_range: 范围攻击半径（像素）
 	 *		 }
 	 * 子弹类型，可以有以下类型：
 	 *         1：普通子弹
