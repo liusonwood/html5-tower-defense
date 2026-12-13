@@ -14,6 +14,12 @@
 
 或者查看[线上Demo](http://oldj.net/static/html5-tower-defense/td.html)。
 
+## 部署到 GitHub Pages
+
+仓库推送到 `main` 或 `master` 分支后，GitHub Actions 会自动将 `build/` 发布到 GitHub Pages；也可以在 Actions 页面手动运行 `Deploy to GitHub Pages`。发布后，游戏可通过 Pages 站点根路径访问。
+
+首次部署前，在仓库 **Settings → Pages → Build and deployment** 中将 **Source** 设为 **GitHub Actions**。
+
 ## 说明
 
  1. 本游戏完全使用 HTML5 / JavaScript / CSS 实现，没有用到 Flash、SilverLight 等技术。
