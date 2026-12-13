@@ -87,6 +87,31 @@ _TD.a.push(function (TD) {
 			ctx.fill();
 
 		},
+		"artillery": function (b, ctx, map, gs, gs2) {
+			var target_position = b.getTargetPosition();
+
+			ctx.fillStyle = "#963";
+			ctx.strokeStyle = "#000";
+			ctx.beginPath();
+			ctx.lineWidth = _TD.retina;
+			ctx.arc(b.cx, b.cy, gs2 - 3, 0, Math.PI * 2, true);
+			ctx.closePath();
+			ctx.fill();
+			ctx.stroke();
+
+			ctx.lineWidth = 6 * _TD.retina;
+			ctx.beginPath();
+			ctx.moveTo(b.cx, b.cy);
+			b.muzzle = lineTo2(ctx, b.cx, b.cy, target_position[0], target_position[1], gs2);
+			ctx.stroke();
+
+			ctx.fillStyle = "#630";
+			ctx.beginPath();
+			ctx.arc(b.cx, b.cy, 6 * _TD.retina, 0, Math.PI * 2, true);
+			ctx.closePath();
+			ctx.fill();
+			ctx.stroke();
+		},
 		"LMG": function (b, ctx, map, gs, gs2) {
 			var target_position = b.getTargetPosition();
 

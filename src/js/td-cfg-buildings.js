@@ -53,6 +53,20 @@ _TD.a.push(function (TD) {
 				}
 			},
 
+			// 加农炮
+			"artillery": {
+				damage: 35,
+				range: 4,
+				max_range: 8,
+				speed: 1,
+				bullet_speed: 4,
+				bullet_type: 3,
+				splash_range: 1.5,
+				life: 100,
+				shield: 150,
+				cost: 600
+			},
+
 			// 轻机枪
 			"LMG": {
 				damage: 5,
